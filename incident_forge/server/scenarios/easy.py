@@ -36,7 +36,7 @@ EASY_SCENARIOS: List[Scenario] = [
         difficulty="easy",
         description=(
             "🚨 ALERT: payment-service error rate at 45%. "
-            "checkout-service reporting upstream timeouts. "
+            "order-service reporting upstream timeouts. "
             "Multiple 503 errors detected. Severity: HIGH."
         ),
         root_cause=(

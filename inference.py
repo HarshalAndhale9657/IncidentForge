@@ -34,7 +34,7 @@ The action_type must be one of:
 - check_metrics: Get metrics for a target_service
 - check_config: Get env/config for a target_service
 - check_dependencies: Check upstream/downstream services for target_service
-- run_diagnostic: Run specific diag cmd. Valid commands: "health_check", "traceroute", "ping", "dns_lookup", "mem_check", "disk_check", "net_stat", "cpu_profile". Set {"command": "..."} in parameters
+- run_diagnostic: Run a diagnostic command on target_service. Set {"command": "..."} in parameters. Valid commands: "health_check", "connection_test" (optional "target"), "dns_lookup" (optional "domain"), "disk_check", "memory_dump", "replication_status", "clock_check"
 - restart_service: Restart target_service
 - scale_service: Scale up/down by setting {"replicas": N} in parameters
 - rollback_deploy: Revert target_service to previous healthy version

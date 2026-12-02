@@ -44,7 +44,11 @@ class IncidentAction(Action):
     )
     parameters: Dict[str, Any] = Field(
         default_factory=dict,
-        description="Additional parameters (e.g., config changes). For run_diagnostic, set {'command': 'health_check|traceroute|ping|dns_lookup|mem_check|disk_check|net_stat|cpu_profile'}",
+        description=(
+            "Additional parameters (e.g., config changes). For run_diagnostic, set "
+            "{'command': 'health_check|connection_test|dns_lookup|disk_check|memory_dump|replication_status|clock_check'}; "
+            "connection_test also accepts 'target' and dns_lookup accepts 'domain'"
+        ),
     )
     reasoning: str = Field(
         default="", description="Agent's reasoning for this action (optional)"
