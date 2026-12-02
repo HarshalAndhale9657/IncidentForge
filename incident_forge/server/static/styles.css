@@ -194,3 +194,12 @@ body {
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 2px; }
+
+/* Truthfulness banner: this page is a scripted animation */
+.dashboard { display: flex; flex-direction: column; height: 100vh; }
+.demo-banner {
+    background: var(--warning-yellow); color: #111823;
+    font-family: 'Inter', sans-serif; font-size: 0.8rem; line-height: 1.35;
+    padding: 0.45rem 2rem; text-align: center;
+}
+.demo-banner a { color: #111823; font-weight: 700; }
