@@ -12,7 +12,7 @@
 
 <p align="center"><img src="docs/img/overview.svg" width="900" alt="Agent sends typed actions to the IncidentForge server, which holds a scenario engine, a curriculum, a 7-service infrastructure simulator and a reward engine, and returns observations and rewards."></p>
 
-Built by a team of three for the Meta × PyTorch OpenEnv hackathon (April 2026). **This is an environment, not a trained agent.** Nothing has been trained with it yet. The baselines below are scripted reference policies and one zero-shot LLM run.
+Built by a team of three for the Meta × PyTorch OpenEnv hackathon (April 2026). **This is an environment, not a trained agent.** Nothing has been trained with it yet. The baselines below are scripted reference policies.
 
 ## What it does
 
