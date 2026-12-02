@@ -102,9 +102,9 @@ This is a real episode from [`docs/walkthrough.py`](docs/walkthrough.py): scenar
 | 5 | `update_config(payment-service, DB_POOL_MAX_SIZE=50)` | `Restart required to take effect` | +0.08 |
 | 6 | `restart_service(payment-service)` | `healthy`, pool 14/50, error rate 0.38% · `is_resolved=true` | +0.08 |
 | 7 | `check_metrics(payment-service)` | `healthy`, p99 101 ms | +0.04 |
-| 8 | `submit_diagnosis("…pool exhausted: DB_POOL_MAX_SIZE=10 too small…")` | episode ends | **0.67** |
+| 8 | `submit_diagnosis("…pool exhausted: DB_POOL_MAX_SIZE=10 too small…")` | episode ends | **0.87** |
 
-Breakdown: investigation 0.99, diagnosis 0.67, remediation **0.01**, efficiency 0.80, safety 0.99. The remediation term should be 0.99 here. It reads 0.01 because of a [known bug](#limitations-and-next-steps).
+Breakdown: investigation 0.99, diagnosis 0.67, remediation 0.99, efficiency 0.80 (8 steps against an optimal 5), safety 0.99.
 
 ## Scenarios
 
@@ -136,21 +136,24 @@ Scenarios live in [`incident_forge/server/scenarios/`](incident_forge/server/sce
 
 ## Baselines
 
-These are **not trained agents**. They are scripted reference policies that show what the reward rewards, plus one zero-shot LLM run. Each scripted policy plays all 15 scenarios once (seed 0); the output is deterministic. See [docs/baselines.md](docs/baselines.md) for the full results.
+These are **not trained agents and not LLMs**. They are scripted reference policies that show what the reward rewards.
 
-| Agent | Kind | Easy | Medium | Hard | How measured |
+- **Setup:** each policy plays all 15 scenarios once (seed 0). The output is deterministic.
+- **Source:** [`docs/reference_policies.py`](docs/reference_policies.py), with committed output in [`docs/reference_policies.log`](docs/reference_policies.log).
+- **LLM numbers:** there is no LLM baseline for the current code yet. The hackathon-era `gpt-4o-mini` numbers were measured under a reward bug and an inconsistent prompt, so they were dropped. [docs/baselines.md](docs/baselines.md) explains why.
+
+| Policy | Easy | Medium | Hard | All | Resolved |
 |---|---|---|---|---|---|
-| Submit a vague diagnosis on step 1 | scripted | 0.26 | 0.26 | 0.25 | [`docs/reference_policies.py`](docs/reference_policies.py) |
-| Random actions | scripted | 0.28 | 0.26 | 0.34 | same |
-| Investigate every alerting service, never fix | scripted | 0.52 | 0.52 | 0.50 | same |
-| Oracle: reads hidden ground truth, applies the expected fixes | scripted upper reference | 0.73 | 0.71 | 0.74 | same |
-| `gpt-4o-mini` via `inference.py` | zero-shot LLM, **unverified** | 0.53 | 0.55 | 0.56 | Team-reported in commit `eadcd94`: 1 episode per tier, no log committed, older reward code |
+| Submit a vague diagnosis on step 1 | 0.26 | 0.26 | 0.25 | 0.26 | 0/15 |
+| Random actions | 0.30 | 0.32 | 0.40 | 0.34 | 3/15 |
+| Investigate every alerting service, never fix | 0.52 | 0.52 | 0.50 | 0.52 | 0/15 |
+| Oracle: reads hidden ground truth, applies the expected fixes (upper reference) | 0.93 | 0.91 | 0.94 | 0.92 | 15/15 |
 
 What this shows:
 
 - **The score has a floor of about 0.25.** An agent that does nothing still gets full efficiency and safety.
-- **Investigation alone reaches about 0.5.** The reported `gpt-4o-mini` scores sit at that level.
-- **Remediation adds nothing today.** With the remediation bug patched in-process (`--with-remediation-fix`), the oracle rises to 0.92 overall. The investigate-only policy stays at 0.52.
+- **Investigation alone reaches about 0.5.**
+- **The rest takes a correct fix and a precise diagnosis.** Even the oracle's ground-truth diagnosis averages 0.75, because grading is lexical.
 
 ## Quickstart
 
@@ -186,8 +189,8 @@ print(r.reward, r.done, r.observation["result"][:200])
 
 ```bash
 pip install pytest
-python -m pytest                       # 3 environment unit tests + 1 HTTP smoke test
-python docs/reference_policies.py      # baseline table above
+python -m pytest                       # 11 tests: environment, reward regression, diagnostics, HTTP smoke
+python docs/reference_policies.py      # baseline table above (compare with docs/reference_policies.log)
 python docs/walkthrough.py             # the walkthrough episode
 ```
 
@@ -200,7 +203,10 @@ python docs/walkthrough.py             # the walkthrough episode
 | `MODEL_NAME` | `Qwen/Qwen2.5-7B-Instruct` | Model to evaluate |
 | `ENV_URL` | `http://localhost:8000` | Environment server, local or the Space |
 
-The public Space at <https://harshal9657-openenv-test.hf.space> runs the hackathon submission (commit `c8223c1`). On 2026-12-03 it passed all 6 runtime checks from openenv-core 0.2.3's `openenv validate`, and the local repository passes the multi-mode deployment check.
+The public Space at <https://harshal9657-openenv-test.hf.space> runs the hackathon submission (commit `c8223c1`):
+
+- **Validation:** on 2026-12-03 it passed all 6 runtime checks from openenv-core 0.2.3's `openenv validate`. The local repository passes the multi-mode deployment check.
+- **It lags this repository:** it predates the remediation-scoring fix, so its episode scores omit the remediation term until it is redeployed.
 
 ## Project structure
 
@@ -221,26 +227,25 @@ incident_forge/
 inference.py                   # zero-shot LLM runner (OpenAI-compatible API)
 openenv.yaml                   # OpenEnv manifest: easy / medium / hard tasks
 server/app.py                  # entry-point shim expected by openenv validate
-test_environment.py, tests/    # unit tests and HTTP smoke test
-docs/                          # environment reference, baselines, walkthrough, scripts
+test_environment.py, tests/    # unit, reward-regression, diagnostics and HTTP smoke tests
+docs/                          # environment reference, baselines, walkthrough, scripts + logs
 Dockerfile
 ```
 
 ## Limitations and next steps
 
 - **No training run.** Nothing has been trained or fine-tuned with IncidentForge. The next step is a GRPO or PPO run (for example with TRL) against the WebSocket server, with logged curves.
-- **Remediation is never scored (bug).** On Python 3.11+, `reward_engine.py` builds `ActionType.RESTART_SERVICE:svc` keys that never match `restart_service:svc`. The remediation term is therefore always 0, which caps a perfect episode at 0.80. Per-step rewards are unaffected. The fix is one line; details are in [docs/baselines.md](docs/baselines.md#known-issue-remediation-is-never-scored).
+- **No LLM baseline on the current code.** Run `inference.py` over several seeds per tier and commit the logs.
 - **Diagnosis grading is lexical, not semantic.** Keyword lists can score well, and correct paraphrases can score poorly.
 - **Remediation is checked by action name.** It matches `action:service` pairs against a list. The actual recovery (`is_resolved`) is not part of the score, and config values are mostly not checked.
 - **Doing nothing scores about 0.25.** Full efficiency and safety credit come free with a one-step episode.
 - **Small scenario set.** There are 15 hand-written templates. Seeded variants change metrics, red herrings and step targets, but not root causes, so an RL policy could memorise them.
-- **The LLM prompt lists the wrong diagnostics.** `inference.py` advertises 5 diagnostic commands the simulator doesn't implement and omits 4 it does.
 - **The curriculum resets over HTTP.** Its state is per environment instance, so it only carries across episodes inside one WebSocket session. `inference.py` always sets `difficulty`, so it never uses the curriculum.
-- **`/ui` is a scripted animation.** It replays hard-coded steps and scores and is not connected to the environment. The live interface is OpenEnv's built-in `/web` page, which the Docker image enables.
+- **`/ui` is a scripted animation.** It replays three hard-coded episodes and is not connected to the environment. The page now says so in a banner. The live interface is OpenEnv's built-in `/web` page, which the Docker image enables.
 
 ## Team
 
-There are 37 commits in total.
+Up to the hackathon submission and the `/ui` page (`b2412d9`), the team made 37 commits.
 
 - [HarshalAndhale9657](https://github.com/HarshalAndhale9657) made 27 of them.
   - Authored the initial commit with the environment core: simulator, log generator, 15 scenarios, reward engine, curriculum, models and client.

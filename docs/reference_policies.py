@@ -5,16 +5,11 @@ policies used to check that the reward separates bad, partial and ideal
 behaviour. Runs the environment in-process: no server, no API key.
 
 Usage (from the repository root):
-    python docs/reference_policies.py
-    python docs/reference_policies.py --with-remediation-fix
+    python docs/reference_policies.py > docs/reference_policies.log
 
 Every policy plays all 15 scenarios with fixed seeds, so the output is
-reproducible. Results are recorded in docs/baselines.md.
-
---with-remediation-fix patches RewardEngine._score_remediation in this
-process only (the repository code is not changed) to show what scores
-would be once the enum-formatting bug described in docs/baselines.md
-is fixed.
+reproducible. The committed output is docs/reference_policies.log and the
+results are discussed in docs/baselines.md.
 """
 
 from __future__ import annotations
@@ -107,28 +102,12 @@ def run_episode(policy, scenario_id: str, seed: int):
     return obs.reward, env.state.step_count, obs.is_resolved, env.state.reward_breakdown
 
 
-def patch_remediation_scoring() -> None:
-    """Score remediation on enum values ("restart_service"), not on
-    f"{ActionType.RESTART_SERVICE}", which Python 3.11+ formats as
-    "ActionType.RESTART_SERVICE". In-process only."""
-    from incident_forge.server.reward_engine import RewardEngine
-
-    original = RewardEngine._score_remediation
-
-    def fixed(self, actions_taken, scenario):
-        normalised = [
-            {**a, "action_type": getattr(a.get("action_type"), "value", a.get("action_type"))}
-            for a in actions_taken
-        ]
-        return original(self, normalised, scenario)
-
-    RewardEngine._score_remediation = fixed
-
-
 def main() -> None:
-    if "--with-remediation-fix" in sys.argv:
-        patch_remediation_scoring()
-        print("(remediation scoring patched in-process)")
+    import platform
+    from importlib.metadata import version
+
+    print(f"# python {platform.python_version()}, openenv-core {version('openenv-core')}, "
+          f"seed 0, 15 scenarios x 1 episode per policy")
     seed = 0
     by_diff = {"easy": [], "medium": [], "hard": []}
     for s in ALL_SCENARIOS:

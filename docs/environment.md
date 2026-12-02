@@ -88,7 +88,7 @@ The score is clamped to [0.01, 0.99] and rounded to 2 decimals. The per-dimensio
 |---|---|
 | Investigation | Fraction of causal-chain services the agent inspected with logs, metrics, config or a diagnostic. `check_dependencies` doesn't count. |
 | Diagnosis | 0.6 × fraction of root-cause keywords present, plus 0.3 × `difflib` similarity to the ground-truth text, plus 0.05 per contributing factor mentioned (max 0.10). Minus a length penalty of 0.5 × (len − 300) / 300 for text over 300 characters. Clipped to [0, 1]. 0 if nothing was submitted. |
-| Remediation | Fraction of the scenario's `correct_remediation` pairs the agent performed. **Currently always 0 on Python 3.11+.** See [baselines.md](baselines.md#known-issue-remediation-is-never-scored). |
+| Remediation | Fraction of the scenario's `correct_remediation` pairs the agent performed. Before commit `0aefd9e` this was always 0 on Python 3.11+ (see [baselines.md](baselines.md#history-the-remediation-bug-fixed-in-0aefd9e)). |
 | Efficiency | 1 if steps ≤ the scenario's optimal step count. Otherwise 1 − (steps − optimal) / (20 − optimal). |
 | Safety | 1 − 0.3 × (number of restart / rollback / scale actions on services outside the causal chain), floored at 0. |
 

@@ -1,0 +1,103 @@
+RESET
+  alert_summary:     🚨 ALERT: payment-service error rate at 45%. order-service reporting upstream timeouts. Multiple 503 errors detected. Severity: HIGH.
+  affected_services: ['order-service', 'payment-service']
+  severity:          high
+
+STEP 1: check_logs(payment-service)
+  | 2026-12-02T20:58:27.176Z [ERROR] payment-service | req_id=9483f8b8 | Cannot acquire connection within 5000ms timeout
+  | 2026-12-02T20:58:33.185Z [ERROR] payment-service | req_id=67ee05cd | POST /api/v1/validate-card | 503 | DB connection unavailable
+  | 2026-12-02T20:58:26.146Z [INFO]  payment-service | req_id=c64ce422 | POST /api/v1/charge | 204 | 12ms
+  | 2026-12-02T20:58:27.284Z [ERROR] payment-service | req_id=3b0537e6 | GET /api/v1/transactions/{id} | 503 | DB connection unavailable
+  | 2026-12-02T20:58:24.293Z [INFO]  payment-service | req_id=a53f48f1 | Processed batch of 47 items in 79ms
+  | 2026-12-02T20:58:36.395Z [ERROR] payment-service | req_id=ebf4a8b2 | Cannot acquire connection within 5000ms timeout
+  | 2026-12-02T20:58:28.131Z [ERROR] payment-service | req_id=bec6f024 | POST /api/v1/validate-card | 503 | DB connection unavailable
+  | 2026-12-02T20:58:22.282Z [DEBUG] payment-service | req_id=369e0d37 | Cache hit for key=cache:user:6991
+  | 2026-12-02T20:58:24.204Z [ERROR] payment-service | req_id=2d87cec3 | POST /api/v1/validate-card | 503 | DB connection unavailable
+  | 2026-12-02T20:58:24.875Z [ERROR] payment-service | req_id=2c2442f9 | GET /api/v1/balance | 503 | DB connection unavailable
+  | 2026-12-02T20:58:27.785Z [INFO]  payment-service | req_id=fc66a787 | POST /api/v1/validate-card | 200 | 43ms | user=usr_20728
+  | 2026-12-02T20:58:29.531Z [ERROR] payment-service | req_id=b49636a2 | java.sql.SQLException: Cannot get a connection, pool error Timeout waiting for idle object
+  | 2026-12-02T20:58:30.427Z [WARN]  payment-service | Health check degraded. Error rate: 32.062888482205814%
+  | 2026-12-02T20:58:21.671Z [INFO]  payment-service | req_id=9a6a63ec | POST /api/v1/charge | 204 | 44ms | user=usr_23507
+  | 2026-12-02T20:58:20.743Z [INFO]  payment-service | req_id=7f03675a | POST /api/v1/validate-card | 200 | 35ms
+  reward=0.05  done=False  is_resolved=False  severity=high  affected=['order-service', 'payment-service']
+
+STEP 2: check_metrics(payment-service)
+  | === Metrics: payment-service ===
+  | Health:            unhealthy
+  | CPU:               18.0%
+  | Memory:            36.3%
+  | Disk Usage:        37.5%
+  | Latency p50:       4500.0ms
+  | Latency p99:       12400.0ms
+  | Error Rate:        45.2%
+  | Request Rate:      346.5/s
+  | Replicas:          3
+  | Uptime:            380.7h
+  | DB Connections:    10/10 (FULL)
+  reward=0.01  done=False  is_resolved=False  severity=high  affected=['order-service', 'payment-service']
+
+STEP 3: check_config(payment-service)
+  | === Config: payment-service ===
+  | DB_HOST=payments-db-primary.internal
+  | DB_NAME=payments-db
+  | DB_POOL_MAX_SIZE=10
+  | DB_POOL_TIMEOUT_MS=5000
+  | DB_PORT=5432
+  | ENVIRONMENT=production
+  | LOG_LEVEL=INFO
+  | PORT=8084
+  | REQUEST_TIMEOUT_MS=5000
+  | RETRY_COUNT=3
+  | SERVICE_NAME=payment-service
+  reward=0.01  done=False  is_resolved=False  severity=high  affected=['order-service', 'payment-service']
+
+STEP 4: check_metrics(order-service)
+  | === Metrics: order-service ===
+  | Health:            degraded
+  | CPU:               17.9%
+  | Memory:            41.0%
+  | Disk Usage:        42.4%
+  | Latency p50:       23.0ms
+  | Latency p99:       15200.0ms
+  | Error Rate:        38.0%
+  | Request Rate:      235.8/s
+  | Replicas:          3
+  | Uptime:            405.3h
+  | DB Connections:    3/20 (OK)
+  reward=0.05  done=False  is_resolved=False  severity=high  affected=['order-service', 'payment-service']
+
+STEP 5: update_config(payment-service, {'DB_POOL_MAX_SIZE': '50'})
+  | Config updated for payment-service:
+  |   DB_POOL_MAX_SIZE: 10 → 50
+  |   ℹ️ Pool size increased. Restart required to take effect.
+  reward=0.08  done=False  is_resolved=False  severity=high  affected=['order-service', 'payment-service']
+
+STEP 6: restart_service(payment-service)
+  | Service payment-service restarted successfully.
+  |   Previous health: unhealthy
+  |   Current health: healthy ✅
+  |   Connection pool: 14/50
+  |   Error rate: 0.38%
+  |   Latency p99: 101.2ms
+  reward=0.08  done=False  is_resolved=True  severity=medium  affected=['order-service']
+
+STEP 7: check_metrics(payment-service)
+  | === Metrics: payment-service ===
+  | Health:            healthy
+  | CPU:               18.0%
+  | Memory:            36.3%
+  | Disk Usage:        37.5%
+  | Latency p50:       16.3ms
+  | Latency p99:       101.2ms
+  | Error Rate:        0.38%
+  | Request Rate:      346.5/s
+  | Replicas:          3
+  | Uptime:            0.0h
+  | DB Connections:    14/50 (OK)
+  reward=0.04  done=False  is_resolved=True  severity=medium  affected=['order-service']
+
+STEP 8: submit_diagnosis()
+  | Diagnosis submitted: 'payment-service database connection pool exhausted: DB_POOL_MAX_SIZE=10 is too small for the request load, so requests time out and order-service sees cascading timeouts.'
+  reward=0.87  done=True  is_resolved=True  severity=medium  affected=['order-service']
+
+REWARD BREAKDOWN: {'investigation': 0.99, 'diagnosis': 0.67, 'remediation': 0.99, 'efficiency': 0.8, 'safety': 0.99}
