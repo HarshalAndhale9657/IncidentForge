@@ -32,8 +32,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/incident-forge/incident-forge"
-Documentation = "https://github.com/incident-forge/incident-forge#readme"
+Homepage = "https://github.com/HarshalAndhale9657/IncidentForge"
+Repository = "https://github.com/HarshalAndhale9657/IncidentForge"
+Documentation = "https://github.com/HarshalAndhale9657/IncidentForge#readme"
 
 [tool.setuptools.packages.find]
 where = [".."]
