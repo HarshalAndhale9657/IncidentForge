@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="Segoe UI, -apple-system, Helvetica, Arial, sans-serif">
+  <title>IncidentForge: agent-environment loop</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="640" rx="16" fill="#ffffff"/>
+
+  <!-- Agent -->
+  <rect x="30" y="215" width="240" height="210" rx="14" fill="#eef4ff" stroke="#1f6feb" stroke-width="2"/>
+  <text x="150" y="262" text-anchor="middle" font-size="24" font-weight="700" fill="#0b3d91">Agent</text>
+  <text x="150" y="292" text-anchor="middle" font-size="16" fill="#24292f">LLM or RL policy</text>
+  <text x="150" y="350" text-anchor="middle" font-size="14" fill="#57606a">inference.py runs any</text>
+  <text x="150" y="370" text-anchor="middle" font-size="14" fill="#57606a">OpenAI-compatible model</text>
+  <text x="150" y="390" text-anchor="middle" font-size="14" fill="#57606a">zero-shot</text>
+
+  <!-- action arrow -->
+  <text x="372" y="236" text-anchor="middle" font-size="15" font-weight="700" fill="#24292f">IncidentAction</text>
+  <text x="372" y="257" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#57606a">action_type</text>
+  <text x="372" y="274" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#57606a">target_service</text>
+  <text x="372" y="291" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#57606a">parameters</text>
+  <line x1="278" y1="305" x2="466" y2="305" stroke="#57606a" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- observation arrow -->
+  <line x1="466" y1="345" x2="278" y2="345" stroke="#57606a" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="372" y="372" text-anchor="middle" font-size="15" font-weight="700" fill="#24292f">observation + reward</text>
+  <text x="372" y="393" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#57606a">result, alert_summary</text>
+  <text x="372" y="410" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#57606a">affected_services</text>
+  <text x="372" y="427" text-anchor="middle" font-size="13" font-family="Consolas, Menlo, monospace" fill="#57606a">is_resolved, done</text>
+
+  <!-- Environment container -->
+  <rect x="472" y="24" width="706" height="592" rx="14" fill="#f6f8fa" stroke="#d0d7de" stroke-width="2"/>
+  <text x="494" y="60" font-size="21" font-weight="700" fill="#24292f">IncidentForge environment</text>
+  <text x="494" y="84" font-size="14" fill="#57606a">OpenEnv server (FastAPI, Docker) · /reset · /step · /state · /ws</text>
+
+  <!-- Scenario engine -->
+  <rect x="494" y="104" width="326" height="92" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="512" y="132" font-size="16" font-weight="700" fill="#24292f">Scenario engine</text>
+  <text x="512" y="157" font-size="14" fill="#24292f">15 incidents: 5 easy, 5 medium, 5 hard</text>
+  <text x="512" y="179" font-size="14" fill="#57606a">a seed gives a randomised variant</text>
+
+  <!-- Curriculum -->
+  <rect x="832" y="104" width="324" height="92" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="850" y="132" font-size="16" font-weight="700" fill="#24292f">Curriculum</text>
+  <text x="850" y="157" font-size="14" fill="#24292f">mean of last 3 episode rewards</text>
+  <text x="850" y="179" font-size="14" fill="#57606a">&gt; 0.7 level up · &lt; 0.2 level down</text>
+
+  <!-- Infrastructure simulator -->
+  <rect x="494" y="210" width="662" height="236" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="512" y="238" font-size="16" font-weight="700" fill="#24292f">Infrastructure simulator: 7 services</text>
+  <text x="512" y="260" font-size="14" fill="#57606a">agent reads logs, metrics, config, dependencies, diagnostics; fixes mutate state</text>
+
+  <!-- edges -->
+  <g stroke="#8c959f" stroke-width="1.6" fill="none">
+    <line x1="825" y1="300" x2="575" y2="350"/>
+    <line x1="825" y1="300" x2="720" y2="350"/>
+    <line x1="825" y1="300" x2="880" y2="350"/>
+    <line x1="825" y1="300" x2="1065" y2="350"/>
+    <line x1="880" y1="366" x2="790" y2="404"/>
+    <line x1="880" y1="366" x2="975" y2="404"/>
+    <line x1="880" y1="366" x2="1065" y2="366"/>
+  </g>
+
+  <!-- nodes -->
+  <g font-size="13" font-family="Consolas, Menlo, monospace" text-anchor="middle">
+    <rect x="768" y="284" width="114" height="30" rx="15" fill="#dafbe1" stroke="#2da44e" stroke-width="1.5"/>
+    <text x="825" y="304" fill="#24292f">api-gateway</text>
+
+    <rect x="515" y="350" width="120" height="30" rx="15" fill="#dafbe1" stroke="#2da44e" stroke-width="1.5"/>
+    <text x="575" y="370" fill="#24292f">auth-service</text>
+    <rect x="660" y="350" width="120" height="30" rx="15" fill="#dafbe1" stroke="#2da44e" stroke-width="1.5"/>
+    <text x="720" y="370" fill="#24292f">user-service</text>
+    <rect x="815" y="350" width="130" height="30" rx="15" fill="#fff8c5" stroke="#bf8700" stroke-width="1.5"/>
+    <text x="880" y="370" fill="#24292f">order-service</text>
+    <rect x="980" y="350" width="170" height="30" rx="15" fill="#dafbe1" stroke="#2da44e" stroke-width="1.5"/>
+    <text x="1065" y="370" fill="#24292f">notification-service</text>
+
+    <rect x="720" y="404" width="140" height="30" rx="15" fill="#ffebe9" stroke="#cf222e" stroke-width="1.8"/>
+    <text x="790" y="424" fill="#24292f">payment-service</text>
+    <rect x="900" y="404" width="150" height="30" rx="15" fill="#dafbe1" stroke="#2da44e" stroke-width="1.5"/>
+    <text x="975" y="424" fill="#24292f">inventory-service</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="12" fill="#57606a">
+    <circle cx="520" cy="290" r="6" fill="#ffebe9" stroke="#cf222e"/><text x="532" y="294">root cause</text>
+    <circle cx="520" cy="312" r="6" fill="#fff8c5" stroke="#bf8700"/><text x="532" y="316">degraded (cascade)</text>
+    <circle cx="520" cy="334" r="6" fill="#dafbe1" stroke="#2da44e"/><text x="532" y="338">healthy</text>
+  </g>
+  <text x="1150" y="300" text-anchor="end" font-size="12" fill="#57606a">example: easy_01</text>
+  <text x="1150" y="316" text-anchor="end" font-size="12" fill="#57606a">connection pool exhaustion</text>
+
+  <!-- Reward engine -->
+  <rect x="494" y="460" width="662" height="138" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+  <text x="512" y="488" font-size="16" font-weight="700" fill="#24292f">Reward engine (deterministic, no LLM judge)</text>
+  <text x="512" y="514" font-size="14" fill="#24292f">every step: shaped reward in [−0.10, +0.10]</text>
+  <text x="512" y="536" font-size="14" fill="#24292f">episode end (diagnosis submitted or 20 steps):</text>
+  <text x="530" y="560" font-size="14" font-family="Consolas, Menlo, monospace" fill="#24292f">0.25 investigation + 0.30 diagnosis + 0.20 remediation</text>
+  <text x="530" y="581" font-size="14" font-family="Consolas, Menlo, monospace" fill="#24292f">+ 0.15 efficiency + 0.10 safety</text>
+</svg>
