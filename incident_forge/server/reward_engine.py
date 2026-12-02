@@ -120,7 +120,11 @@ class RewardEngine:
         correct = set(scenario.correct_remediation)
         taken = set()
         for a in actions_taken:
-            atype = a.get("action_type", "")
+            # actions_taken holds model_dump() output, so action_type may be an
+            # ActionType member. Use its value: on Python 3.11+ an f-string of a
+            # (str, Enum) member gives "ActionType.RESTART_SERVICE", which would
+            # never match "restart_service:<service>".
+            atype = getattr(a.get("action_type", ""), "value", a.get("action_type", ""))
             target = a.get("target_service", "")
             if atype in (
                 "restart_service", "scale_service",
